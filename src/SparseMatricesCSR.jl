@@ -4,10 +4,10 @@ using SparseArrays
 using LinearAlgebra
 using SuiteSparse
 
-import Base: convert, copy, size, getindex, setindex!, show, count, *, IndexStyle
+import Base: convert, copy, size, getindex, setindex!, show, count, *, +, -, IndexStyle
 import LinearAlgebra: mul!, lu, lu!
 import SparseArrays: nnz, getnzval, nonzeros, nzvalview, nzrange
-import SparseArrays: findnz, rowvals, getnzval, issparse
+import SparseArrays: findnz, rowvals, getnzval, issparse, dropzeros!
 
 export SparseMatrixCSR
 export SymSparseMatrixCSR
@@ -41,6 +41,6 @@ end # module
 # TODO sprandn
 # TODO droptol!
 # TODO dropzeros
-# TODO dropzeros!
+# DONE dropzeros!
 # TODO permute
 # TODO permute!
