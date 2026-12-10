@@ -7,7 +7,7 @@ using SuiteSparse
 import Base: convert, copy, size, getindex, setindex!, show, count, *, +, -, IndexStyle
 import LinearAlgebra: mul!, lu, lu!
 import SparseArrays: nnz, getnzval, nonzeros, nzvalview, nzrange
-import SparseArrays: findnz, rowvals, getnzval, issparse, dropzeros!
+import SparseArrays: findnz, rowvals, getnzval, issparse, dropzeros!, dropzeros
 
 export SparseMatrixCSR
 export SymSparseMatrixCSR
@@ -40,7 +40,7 @@ end # module
 # TODO sprand
 # TODO sprandn
 # TODO droptol!
-# TODO dropzeros
+# DONE dropzeros
 # DONE dropzeros!
 # TODO permute
 # TODO permute!

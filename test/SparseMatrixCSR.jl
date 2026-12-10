@@ -197,6 +197,19 @@ function test_arithmetic(Bi,Tv,Ti)
       @test sorted_rows(Z)
     end
 
+    Z = -csr(A)
+    @test isa(Z,SparseMatrixCSR{Bi,Tv,Ti})
+    @test Z == -A
+
+    Ac = SparseMatrixCSC{Complex{Tv},Ti}(sprand(Complex{Tv},m,k,p))
+    for (X,T) in ((A,Tv),(Ac,Complex{Tv})), f in (adjoint,transpose)
+      Z = copy(f(convert(SparseMatrixCSR{Bi,T,Ti},X)))
+      @test isa(Z,SparseMatrixCSR{Bi,T,Ti})
+      @test Z == copy(f(X))
+      @test nnz(Z) == nnz(X) == length(nonzeros(Z)) == length(colvals(Z))
+      @test sorted_rows(Z)
+    end
+
     # Element and index types are promoted
     A32 = SparseMatrixCSC{Float32,Int32}(A)
     B64 = SparseMatrixCSC{Float64,Int64}(B)
@@ -216,6 +229,11 @@ function test_arithmetic(Bi,Tv,Ti)
     S = csr(A)
     nonzeros(S)[nonzeros(S) .< 0.5] .= 0
     nonzeros(A)[nonzeros(A) .< 0.5] .= 0
+    nnzS = nnz(S)
+    D = dropzeros(S)
+    @test nnz(S) == nnzS
+    @test nnz(D) == count(!iszero,nonzeros(S))
+    @test D == S
     @test dropzeros!(S) === S
     @test S == dropzeros!(A)
     @test nnz(S) == nnz(A) == length(nonzeros(S)) == length(colvals(S))

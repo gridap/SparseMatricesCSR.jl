@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Added `*`, `+` and `-` for a pair of `SparseMatrixCSR`, and `dropzeros!`.
+- Added `*`, `+` and `-` for a pair of `SparseMatrixCSR`, unary `-`, `dropzeros!`, `dropzeros` and the `copy` of a
+  lazy `adjoint` or `transpose` of a `SparseMatrixCSR`.
 
 ## [0.6.12] - 2026.03.12
 
