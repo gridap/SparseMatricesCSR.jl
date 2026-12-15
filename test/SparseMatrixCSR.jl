@@ -178,6 +178,73 @@ function test_csr(Bi,Tv,Ti)
   @test csc == csr
 end
 
+function test_arithmetic(Bi,Tv,Ti)
+  csr(X) = convert(SparseMatrixCSR{Bi,Tv,Ti},X)
+  sorted_rows(S) = all(row->issorted(colvals(S)[nzrange(S,row)],lt=<=),1:size(S,1))
+
+  # The entries of a row of the product are ordered by a scan in the first case
+  # and by sorting in the second one.
+  for (m,k,n,p) in ((5,6,4,0.5),(40,300,200,0.01))
+    A = SparseMatrixCSC{Tv,Ti}(sprand(Tv,m,k,p))
+    B = SparseMatrixCSC{Tv,Ti}(sprand(Tv,k,n,p))
+    C = SparseMatrixCSC{Tv,Ti}(sprand(Tv,m,k,p))
+
+    for (op,X,Y) in ((*,A,B),(+,A,C),(-,A,C),(-,A,A))
+      Z = op(csr(X),csr(Y))
+      @test isa(Z,SparseMatrixCSR{Bi,Tv,Ti})
+      @test Z ≈ op(X,Y)
+      @test nnz(Z) == nnz(op(X,Y)) == length(nonzeros(Z)) == length(colvals(Z))
+      @test sorted_rows(Z)
+    end
+
+    Z = -csr(A)
+    @test isa(Z,SparseMatrixCSR{Bi,Tv,Ti})
+    @test Z == -A
+
+    Ac = SparseMatrixCSC{Complex{Tv},Ti}(sprand(Complex{Tv},m,k,p))
+    for (X,T) in ((A,Tv),(Ac,Complex{Tv})), f in (adjoint,transpose)
+      Z = copy(f(convert(SparseMatrixCSR{Bi,T,Ti},X)))
+      @test isa(Z,SparseMatrixCSR{Bi,T,Ti})
+      @test Z == copy(f(X))
+      @test nnz(Z) == nnz(X) == length(nonzeros(Z)) == length(colvals(Z))
+      @test sorted_rows(Z)
+    end
+
+    # Element and index types are promoted
+    A32 = SparseMatrixCSC{Float32,Int32}(A)
+    B64 = SparseMatrixCSC{Float64,Int64}(B)
+    C64 = SparseMatrixCSC{Float64,Int64}(C)
+    to_csr(X::SparseMatrixCSC{T,I}) where {T,I} = convert(SparseMatrixCSR{Bi,T,I},X)
+    Z = to_csr(A32)*to_csr(B64)
+    @test isa(Z,SparseMatrixCSR{Bi,Float64,Int64})
+    @test Z ≈ A32*B64
+    Z = to_csr(A32)+to_csr(C64)
+    @test isa(Z,SparseMatrixCSR{Bi,Float64,Int64})
+    @test Z ≈ A32+C64
+
+    @test_throws DimensionMismatch csr(A)*csr(C)
+    @test_throws DimensionMismatch csr(A)+csr(B)
+    @test_throws DimensionMismatch csr(A)-csr(B)
+
+    S = csr(A)
+    nonzeros(S)[nonzeros(S) .< 0.5] .= 0
+    nonzeros(A)[nonzeros(A) .< 0.5] .= 0
+    nnzS = nnz(S)
+    D = dropzeros(S)
+    @test nnz(S) == nnzS
+    @test nnz(D) == count(!iszero,nonzeros(S))
+    @test D == S
+    @test dropzeros!(S) === S
+    @test S == dropzeros!(A)
+    @test nnz(S) == nnz(A) == length(nonzeros(S)) == length(colvals(S))
+    @test sorted_rows(S)
+  end
+
+  Z = csr(spzeros(Tv,Ti,3,0))*csr(spzeros(Tv,Ti,0,4))
+  @test size(Z) == (3,4)
+  @test nnz(Z) == 0
+end
+
 function test_lu(Bi,I,J,V)
   CSR=sparsecsr(Val(Bi),I,J,V)
   CSC=sparse(I,J,V)
@@ -195,6 +262,7 @@ for Bi in (0,1)
   for Tv in (Float32,Float64)
     for Ti in (Int32,Int64)
       test_csr(Bi,Tv,Ti)
+      test_arithmetic(Bi,Tv,Ti)
     end
   end
 end
