@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [0.6.13] - 2026.12.17
+
 ### Added
 
 - Added `*`, `+` and `-` for a pair of `SparseMatrixCSR`, unary `-`, `dropzeros!`, `dropzeros` and the `copy` of a
